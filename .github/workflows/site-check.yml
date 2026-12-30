@@ -1,0 +1,120 @@
+# 변경 의도: Codex 리뷰를 반영해 vm.Script 기반 인라인 스크립트 파싱 및 속성/데이터 블록 구분 수집으로 운영 페이지 자동 검증 강화
+name: site-check
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate-production-pages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 소스 체크아웃
+        uses: actions/checkout@v4
+
+      - name: Node.js 설정
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 이벤트 위젯 JavaScript 문법 검사
+        run: node --check src/components/event-widget.js
+
+      - name: 운영 HTML 인라인 스크립트 및 필수 리소스 검사
+        run: |
+          node -e '
+            const fs = require("fs");
+            const vm = require("vm");
+            const { execFileSync } = require("child_process");
+
+            const requiredFiles = [
+              "index.html",
+              "guide.html",
+              "menu.html",
+              "src/components/event-widget.js",
+              "src/image/restroom.PNG",
+              "src/image/new.png",
+              "src/data/events/events.json",
+              "src/data/menu/menu_foods.json",
+              "src/data/menu/menu_drinks.json",
+            ];
+
+            for (const file of requiredFiles) {
+              if (!fs.existsSync(file)) {
+                throw new Error(`필수 파일 누락: ${file}`);
+              }
+            }
+
+            const CLASSIC_JS_TYPES = new Set([
+              "",
+              "text/javascript",
+              "application/javascript",
+              "text/ecmascript",
+              "application/ecmascript",
+              "application/x-javascript",
+              "text/x-javascript",
+            ]);
+
+            function validateInlineScripts(html, filename) {
+              const scriptTagPattern = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+              let checked = 0;
+
+              for (const match of html.matchAll(scriptTagPattern)) {
+                const attrs = match[1] || "";
+                const code = match[2] || "";
+
+                // 외부 스크립트(src 속성 포함)는 별도 파일로 관리하므로 인라인 파싱에서 제외
+                if (/\bsrc\s*=/i.test(attrs)) {
+                  continue;
+                }
+
+                const typeMatch = attrs.match(/\btype\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+))/i);
+                const rawType = typeMatch ? (typeMatch[1] ?? typeMatch[2] ?? typeMatch[3] ?? "") : "";
+                const mimeType = rawType.trim().toLowerCase().split(";")[0].trim();
+
+                if (CLASSIC_JS_TYPES.has(mimeType)) {
+                  checked += 1;
+                  new vm.Script(code, { filename: `${filename}#inline-${checked}` });
+                  console.log(`${filename} classic inline script #${checked}: OK`);
+                } else if (mimeType === "module") {
+                  checked += 1;
+                  execFileSync(process.execPath, ["--input-type=module", "--check"], {
+                    input: code,
+                    stdio: ["pipe", "pipe", "pipe"],
+                  });
+                  console.log(`${filename} module inline script #${checked}: OK`);
+                } else {
+                  // application/json, application/ld+json 등 비실행 데이터 블록은 제외
+                  console.log(`${filename} skipped non-JS script block (type=${mimeType})`);
+                }
+              }
+
+              if (checked === 0) {
+                throw new Error(`실행 가능한 인라인 스크립트 누락: ${filename}`);
+              }
+            }
+
+            for (const htmlFile of ["guide.html", "menu.html"]) {
+              const html = fs.readFileSync(htmlFile, "utf8");
+              validateInlineScripts(html, htmlFile);
+            }
+
+            const eventsData = JSON.parse(fs.readFileSync("src/data/events/events.json", "utf8"));
+            if (!Array.isArray(eventsData.events)) {
+              throw new Error("events.json의 events 배열이 올바르지 않습니다.");
+            }
+
+            for (const menuFile of ["src/data/menu/menu_foods.json", "src/data/menu/menu_drinks.json"]) {
+              const items = JSON.parse(fs.readFileSync(menuFile, "utf8"));
+              if (!Array.isArray(items) || items.length === 0) {
+                throw new Error(`메뉴 데이터가 비어 있습니다: ${menuFile}`);
+              }
+            }
+
+            console.log("모든 운영 페이지 스크립트 및 리소스 검증 통과");
+          '
