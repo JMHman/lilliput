@@ -1,11 +1,36 @@
 <!DOCTYPE html>
-<!-- 변경 의도: 메뉴판 주문 안내를 기본 노출하고 필요할 때 접을 수 있도록 개선 -->
+<!-- 변경 의도: B안(파스텔 플레이랜드) 키즈카페 테마와 회전목마 시그니처를 적용해 메뉴판 및 접이식 주문 안내 디자인을 개편 -->
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lilliput - 메뉴판</title>
   <style>
+    :root {
+      --bg: #fefcf7;
+      --bg-hero-top: #fff0ec;
+      --surface: #ffffff;
+      --surface-rose: #fff5f3;
+      --surface-mint: #edf9f6;
+      --surface-butter: #fff8de;
+      --ink: #37343e;
+      --muted: #6f6a7a;
+      --primary: #ef7c77;
+      --primary-dark: #d9615c;
+      --secondary: #6ec4b2;
+      --secondary-dark: #2c7c6c;
+      --butter: #ffe38f;
+      --stripe-a: #ffd2cc;
+      --stripe-b: #fff7d6;
+      --horse-a: #fff6d9;
+      --horse-b: #ffc9c4;
+      --horse-c: #bceae0;
+      --border: rgba(239, 124, 119, 0.2);
+      --border-mint: rgba(110, 196, 178, 0.34);
+      --shadow-sm: 0 6px 18px rgba(96, 106, 128, 0.08);
+      --shadow-md: 0 12px 26px rgba(96, 106, 128, 0.12);
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -13,48 +38,74 @@
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-        'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR',
+        'Segoe UI', 'Roboto', 'Malgun Gothic', sans-serif;
       line-height: 1.6;
       margin: 0;
-      background-color: #f9f5ee;
-      color: #3c2a1e;
+      background-color: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 상단 회전목마 캐노피 줄무늬 바 */
+    .canopy-top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 7px;
+      z-index: 1002;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--stripe-a) 0px,
+        var(--stripe-a) 24px,
+        var(--stripe-b) 24px,
+        var(--stripe-b) 48px
+      );
     }
 
     .container {
-      width: 100vw;
+      width: 100%;
       min-height: 100vh;
       display: flex;
       justify-content: center;
-      padding: 6rem 1rem 6rem;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(255, 210, 204, 0.34), transparent 34%),
+        radial-gradient(circle at 88% 7%, rgba(188, 234, 224, 0.36), transparent 34%),
+        var(--bg);
+      padding: 5.5rem 1rem 6.5rem;
     }
 
     .content {
       width: 100%;
-      max-width: 1100px;
+      max-width: 960px;
     }
 
+    /* 상단 언어 선택 pill */
     .lang-buttons {
       position: fixed;
-      top: 1rem;
+      top: 1.05rem;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
       flex-wrap: nowrap;
-      gap: 0.6rem;
-      padding: 0.4rem 0.8rem;
-      background-color: rgba(255, 255, 255, 0.95);
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.3rem 0.45rem;
+      background-color: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
       border-radius: 999px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      box-shadow: var(--shadow-sm);
       z-index: 1000;
       max-width: calc(100vw - 1.5rem);
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
-      scrollbar-width: thin;
+      scrollbar-width: none;
     }
 
     .lang-buttons::-webkit-scrollbar {
-      height: 4px;
+      display: none;
     }
 
     .lang-buttons::before,
@@ -65,61 +116,127 @@
 
     .lang-btn {
       flex: 0 0 auto;
-      margin: 0 0.3rem;
-      padding: 0.4rem 0.8rem;
-      border: 1px solid #ccc;
-      background-color: #fff;
-      border-radius: 8px;
+      padding: 0.36rem 0.78rem;
+      border: 1px solid transparent;
+      background-color: transparent;
+      color: var(--muted);
+      border-radius: 999px;
       cursor: pointer;
-      font-size: 1rem;
-      transition: all 0.2s;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: all 0.2s ease;
     }
 
     .lang-btn:hover {
-      background-color: #f5f5f5;
+      background-color: var(--surface-rose);
+      color: var(--primary-dark);
     }
 
     .lang-btn.active {
-      border: 2px solid #b35c38;
-      background-color: #fff5ef;
-      font-weight: bold;
+      background-color: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 4px 10px rgba(239, 124, 119, 0.3);
+    }
+
+    /* 메뉴판 컴팩트 회전목마 히어로 */
+    .menu-hero {
+      text-align: center;
+      padding: 1.25rem 1.1rem 1.35rem;
+      margin-bottom: 1.15rem;
+      border-radius: 26px;
+      background: linear-gradient(180deg, var(--bg-hero-top) 0%, #ffffff 100%);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .menu-hero-carousel {
+      width: min(176px, 48vw);
+      height: auto;
+      margin: 0 auto 0.35rem;
+      display: block;
+    }
+
+    @keyframes horseBobA {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes horseBobB {
+      0%, 100% { transform: translateY(-3px); }
+      50% { transform: translateY(2px); }
+    }
+
+    .horse-bob-a { animation: horseBobA 2.8s ease-in-out infinite; }
+    .horse-bob-b { animation: horseBobB 2.8s ease-in-out infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .horse-bob-a,
+      .horse-bob-b {
+        animation: none;
+      }
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.24rem 0.78rem;
+      border-radius: 999px;
+      background: var(--surface-mint);
+      color: var(--secondary-dark);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
     }
 
     h1 {
       text-align: center;
-      color: #3c2a1e;
-      font-size: 2rem;
-      margin-bottom: 1rem;
-      letter-spacing: 0.02em;
+      color: var(--ink);
+      font-size: clamp(1.6rem, 5vw, 2rem);
+      font-weight: 800;
+      margin: 0.45rem 0 0;
+      letter-spacing: -0.02em;
     }
 
+    /* 접이식 상단 주문 안내 */
     .order-notice-section {
-      margin-bottom: 1.4rem;
+      margin-bottom: 1.25rem;
     }
 
     .order-notice {
-      max-width: 760px;
-      margin: 0 auto 0.15rem;
-      padding: 1rem 1.1rem;
-      border: 1px solid rgba(179, 92, 56, 0.22);
-      border-radius: 16px;
-      background: #fff8f2;
-      color: #5b3d2d;
+      max-width: 720px;
+      margin: 0 auto 0.25rem;
+      padding: 1.05rem 1.2rem;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: linear-gradient(135deg, var(--surface-rose) 0%, var(--surface-butter) 100%);
+      color: var(--ink);
       text-align: center;
+      box-shadow: var(--shadow-sm);
     }
 
     .order-notice strong {
-      display: block;
-      margin-bottom: 0.25rem;
-      color: #9f4f31;
-      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      margin-bottom: 0.38rem;
+      padding: 0.2rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--primary-dark);
+      font-size: 0.88rem;
+      font-weight: 800;
     }
 
     .order-notice p {
       margin: 0;
-      font-size: 0.9rem;
-      line-height: 1.55;
+      font-size: 0.91rem;
+      line-height: 1.62;
+      color: var(--ink);
       white-space: pre-line;
+      font-weight: 500;
     }
 
     .order-notice[hidden] {
@@ -129,25 +246,26 @@
     .order-notice-toggle {
       display: grid;
       width: 112px;
-      height: 26px;
+      height: 28px;
       margin: 0 auto;
       padding: 0;
       place-items: center;
-      border: 0;
+      border: 1px solid transparent;
       border-radius: 999px;
       background: transparent;
-      color: #a45a3b;
+      color: var(--primary-dark);
       cursor: pointer;
-      transition: background-color 160ms ease, color 160ms ease;
+      transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
     }
 
     .order-notice-toggle:hover {
-      background: rgba(179, 92, 56, 0.08);
-      color: #814128;
+      background: var(--surface-rose);
+      border-color: var(--border);
+      color: var(--primary-dark);
     }
 
     .order-notice-toggle:focus-visible {
-      outline: 2px solid rgba(179, 92, 56, 0.55);
+      outline: 2px solid rgba(239, 124, 119, 0.6);
       outline-offset: 2px;
     }
 
@@ -168,14 +286,19 @@
       border: 0;
     }
 
+    /* 카테고리 칩 영역 */
     .type-chips,
     .subcategory-chips {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 0.6rem;
-      margin-bottom: 1.4rem;
+      gap: 0.55rem;
+      margin-bottom: 1.05rem;
       position: relative;
+    }
+
+    .subcategory-chips {
+      margin-bottom: 1.4rem;
     }
 
     .type-chips::before,
@@ -186,7 +309,7 @@
       position: absolute;
       top: 0;
       bottom: 0;
-      width: 0.9rem;
+      width: 1rem;
       pointer-events: none;
       z-index: 1;
       display: none;
@@ -199,6 +322,7 @@
       justify-content: center;
       position: relative;
       flex-wrap: nowrap;
+      padding: 0.15rem 0.25rem;
     }
 
     .chip-row.scrollable {
@@ -223,108 +347,120 @@
     }
 
     .chip {
-      padding: 0.45rem 1.2rem;
-      border: 1px solid #b35c38;
-      background-color: #fff;
-      color: #b35c38;
+      padding: 0.5rem 1.25rem;
+      border: 1.5px solid var(--border);
+      background-color: var(--surface);
+      color: var(--muted);
       border-radius: 999px;
       cursor: pointer;
-      font-size: 0.95rem;
-      transition: all 0.2s;
+      font-size: 0.92rem;
+      font-weight: 700;
+      transition: all 0.2s ease;
     }
 
     .chip:hover {
-      background-color: #fff0e9;
+      background-color: var(--surface-rose);
+      color: var(--primary-dark);
+      border-color: rgba(239, 124, 119, 0.35);
     }
 
-    .chip.active {
-      background-color: #b35c38;
+    .chip.type-chip.active {
+      background-color: var(--primary);
       color: #fff;
-      box-shadow: 0 4px 10px rgba(179, 92, 56, 0.3);
-      border-color: #b35c38;
+      box-shadow: 0 6px 14px rgba(239, 124, 119, 0.32);
+      border-color: var(--primary);
     }
 
+    .chip.subcategory-chip.active {
+      background-color: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+      box-shadow: 0 5px 12px rgba(55, 52, 62, 0.22);
+    }
+
+    /* 메뉴 카드 그리드 */
     .menu-list {
       display: grid;
-      gap: 1.2rem;
+      gap: 1.1rem;
     }
 
     .menu-card {
-      background-color: #fff;
-      border-radius: 16px;
-      padding: 1.2rem 1.4rem;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
-      border: 1px solid rgba(179, 92, 56, 0.08);
+      background-color: var(--surface);
+      border-radius: 22px;
+      padding: 1.2rem 1.3rem;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
       position: relative;
       overflow: visible;
       transform-origin: center;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .menu-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
     }
 
     .menu-card-header {
       display: flex;
       justify-content: space-between;
-      gap: 1rem;
-      margin-bottom: 0.8rem;
+      align-items: flex-start;
+      gap: 0.85rem;
+      margin-bottom: 0.45rem;
     }
 
     .menu-name {
-      font-size: 1.15rem;
-      font-weight: 600;
-      color: #3c2a1e;
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.01em;
     }
 
     .menu-price {
-      font-weight: 600;
-      color: #b35c38;
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--primary-dark);
       white-space: nowrap;
     }
 
     .menu-subtitle {
-      font-size: 0.9rem;
-      color: #7a5b46;
-      margin-bottom: 0.6rem;
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--secondary-dark);
+      background: var(--surface-mint);
+      padding: 0.16rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.65rem;
     }
 
     .menu-prices {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.6rem;
-      margin-bottom: 0.7rem;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
     }
 
     .new-badge {
       position: absolute;
-      top: -1.3rem;
-      left: -1.3rem;
-      width: 68px;
+      top: -1.15rem;
+      left: -1.05rem;
+      width: 64px;
       height: auto;
       pointer-events: none;
       user-select: none;
       z-index: 1;
+      filter: drop-shadow(0 4px 8px rgba(239, 124, 119, 0.28));
     }
 
     @keyframes menu-card-shake {
-      0% {
-        transform: rotate(0deg);
-      }
-      15% {
-        transform: rotate(-2deg);
-      }
-      30% {
-        transform: rotate(2deg);
-      }
-      45% {
-        transform: rotate(-1.5deg);
-      }
-      60% {
-        transform: rotate(1.5deg);
-      }
-      75% {
-        transform: rotate(-1deg);
-      }
-      100% {
-        transform: rotate(0deg);
-      }
+      0% { transform: rotate(0deg); }
+      15% { transform: rotate(-2deg); }
+      30% { transform: rotate(2deg); }
+      45% { transform: rotate(-1.5deg); }
+      60% { transform: rotate(1.5deg); }
+      75% { transform: rotate(-1deg); }
+      100% { transform: rotate(0deg); }
     }
 
     .menu-card.new-shake-active {
@@ -332,60 +468,77 @@
     }
 
     .price-tag {
-      padding: 0.3rem 0.7rem;
+      padding: 0.28rem 0.75rem;
       border-radius: 999px;
-      background-color: #fff5ef;
-      color: #9f4f31;
-      font-size: 0.85rem;
-      border: 1px solid rgba(179, 92, 56, 0.2);
+      background-color: var(--surface-rose);
+      color: var(--primary-dark);
+      font-size: 0.84rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
     }
 
     .menu-ingredients {
-      font-size: 0.85rem;
-      color: #5b4a3f;
-      line-height: 1.5;
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.55;
     }
 
     .menu-notes {
-      font-size: 0.85rem;
-      color: #9f4f31;
-      margin-top: 0.5rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--primary-dark);
+      background: var(--surface-butter);
+      display: inline-block;
+      padding: 0.24rem 0.68rem;
+      border-radius: 10px;
+      margin-top: 0.55rem;
     }
 
     .empty-state {
       text-align: center;
-      padding: 2rem 1rem;
-      border-radius: 12px;
-      background-color: rgba(255, 255, 255, 0.8);
-      color: #7a5b46;
-      border: 1px dashed rgba(179, 92, 56, 0.3);
-      margin-top: 2rem;
+      padding: 2.2rem 1rem;
+      border-radius: 22px;
+      background-color: rgba(255, 255, 255, 0.88);
+      color: var(--muted);
+      border: 1.5px dashed var(--border);
+      margin-top: 1.5rem;
     }
 
+    /* 하단 이용 안내 이동 버튼 */
     .guide-btn {
       position: fixed;
-      bottom: 1rem;
+      bottom: max(0.95rem, env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
-      padding: 0.75rem 1.6rem;
-      background-color: #b35c38;
+      padding: 0.78rem 1.75rem;
+      background-color: var(--primary);
       color: #fff;
-      border: none;
+      border: 3px solid rgba(255, 255, 255, 0.92);
       border-radius: 999px;
-      font-size: 1rem;
-      font-weight: bold;
+      font-size: 0.96rem;
+      font-weight: 800;
       text-decoration: none;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-      transition: background-color 0.2s, transform 0.2s;
+      box-shadow: 0 10px 24px rgba(239, 124, 119, 0.36);
+      transition: background-color 0.2s ease, transform 0.15s ease;
       z-index: 1000;
+      white-space: nowrap;
     }
 
     .guide-btn:hover {
-      background-color: #9f4f31;
+      background-color: var(--primary-dark);
     }
 
     .guide-btn:active {
-      transform: translateX(-50%) scale(0.98);
+      transform: translateX(-50%) scale(0.97);
+    }
+
+    .site-footer {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 1.2rem;
+      padding: 0 1rem 5.5rem;
+      opacity: 0.8;
     }
 
     @media (min-width: 720px) {
@@ -394,43 +547,24 @@
       }
     }
 
-    @media (max-width: 520px) {
+    @media (max-width: 640px) {
       .container {
-        padding-top: 7rem;
-        padding-bottom: 7rem;
+        padding: 5.2rem 0.9rem 6.5rem;
       }
 
       .lang-buttons {
-        width: min(280px, 70vw);
-        gap: 0.35rem;
-        padding: 0.25rem 0.8rem;
+        width: min(255px, calc(100vw - 122px));
+        left: 0.75rem;
+        transform: none;
+        gap: 0.22rem;
+        padding: 0.26rem 0.38rem;
         scroll-snap-type: x mandatory;
-        scrollbar-width: none;
       }
 
-      .lang-buttons::-webkit-scrollbar {
-        display: none;
-      }
-
-      .lang-buttons::before,
-      .lang-buttons::after {
-        display: block;
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        width: 0.9rem;
-        pointer-events: none;
-        z-index: 2;
-      }
-
-      .lang-buttons::before {
-        left: 0;
-        background: linear-gradient(90deg, rgba(249, 245, 238, 0.95), rgba(249, 245, 238, 0));
-      }
-
-      .lang-buttons::after {
-        right: 0;
-        background: linear-gradient(270deg, rgba(249, 245, 238, 0.95), rgba(249, 245, 238, 0));
+      .lang-btn {
+        padding: 0.32rem 0.62rem;
+        font-size: 0.82rem;
+        scroll-snap-align: center;
       }
 
       .chip-row.scrollable {
@@ -440,26 +574,20 @@
       .type-chips::before,
       .subcategory-chips::before {
         left: 0;
-        background: linear-gradient(90deg, rgba(249, 245, 238, 0.9), rgba(249, 245, 238, 0));
+        background: linear-gradient(90deg, rgba(254, 252, 247, 0.96), rgba(254, 252, 247, 0));
         display: block;
       }
 
       .type-chips::after,
       .subcategory-chips::after {
         right: 0;
-        background: linear-gradient(270deg, rgba(249, 245, 238, 0.9), rgba(249, 245, 238, 0));
+        background: linear-gradient(270deg, rgba(254, 252, 247, 0.96), rgba(254, 252, 247, 0));
         display: block;
       }
 
-      .lang-btn {
-        padding: 0.32rem 0.7rem;
-        margin: 0 0.2rem;
-        font-size: 0.9rem;
-        scroll-snap-align: center;
-      }
-
       .menu-card {
-        padding: 1rem 1.1rem;
+        padding: 1.05rem 1.1rem;
+        border-radius: 20px;
       }
 
       .menu-name {
@@ -467,26 +595,78 @@
       }
 
       .menu-price {
-        font-size: 0.95rem;
+        font-size: 0.98rem;
       }
     }
   </style>
 </head>
 <body>
+  <div class="canopy-top-bar" aria-hidden="true"></div>
+
   <div class="container">
     <div class="content">
-      <div class="lang-buttons">
+      <div class="lang-buttons" role="group" aria-label="Language selection">
         <button class="lang-btn" data-lang="ko">한국어</button>
         <button class="lang-btn" data-lang="en">English</button>
         <button class="lang-btn" data-lang="ja">日本語</button>
         <button class="lang-btn" data-lang="zh">中文</button>
       </div>
 
-      <h1 id="page-title">메뉴판</h1>
+      <!-- 회전목마 시그니처 컴팩트 헤더 -->
+      <header class="menu-hero">
+        <svg class="menu-hero-carousel" viewBox="0 0 240 120" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="릴리펏 미니 회전목마 일러스트">
+          <line x1="120" y1="4" x2="120" y2="18" stroke="var(--secondary)" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M120 5L136 10L120 15Z" fill="var(--primary)" />
+          <circle cx="120" cy="17" r="3.8" fill="var(--butter)" stroke="var(--primary)" stroke-width="1.2" />
+
+          <path d="M52 44L120 16L188 44Z" fill="var(--stripe-b)" stroke="var(--primary)" stroke-width="1.8" stroke-linejoin="round" />
+          <path d="M75 44L120 16L103 44Z" fill="var(--stripe-a)" />
+          <path d="M137 44L120 16L165 44Z" fill="var(--stripe-a)" />
+          <path d="M50 44C50 51 62 51 62 44C62 51 74 51 74 44C74 51 86 51 86 44C86 51 98 51 98 44C98 51 110 51 110 44C110 51 122 51 122 44C122 51 134 51 134 44C134 51 146 51 146 44C146 51 158 51 158 44C158 51 170 51 170 44C170 51 190 51 190 44V41H50V44Z" fill="var(--primary)" />
+          <circle cx="62" cy="45" r="2" fill="#fff7d6" />
+          <circle cx="86" cy="45" r="2" fill="#fff7d6" />
+          <circle cx="110" cy="45" r="2" fill="#fff7d6" />
+          <circle cx="134" cy="45" r="2" fill="#fff7d6" />
+          <circle cx="158" cy="45" r="2" fill="#fff7d6" />
+          <circle cx="178" cy="45" r="2" fill="#fff7d6" />
+
+          <rect x="114" y="49" width="12" height="52" rx="4" fill="var(--secondary)" opacity="0.5" />
+          <line x1="78" y1="49" x2="78" y2="100" stroke="var(--secondary)" stroke-width="2.2" />
+          <line x1="120" y1="49" x2="120" y2="100" stroke="var(--secondary)" stroke-width="2.2" />
+          <line x1="162" y1="49" x2="162" y2="100" stroke="var(--secondary)" stroke-width="2.2" />
+
+          <g class="horse-bob-a">
+            <rect x="66" y="68" width="22" height="11" rx="5.5" fill="var(--horse-b)" stroke="var(--ink)" stroke-width="1.3" />
+            <path d="M83 71L89 61C90 59 93 60 92 63L89 73" fill="var(--horse-b)" stroke="var(--ink)" stroke-width="1.3" stroke-linecap="round" />
+            <rect x="73" y="67" width="8" height="4.5" rx="2.2" fill="var(--primary)" />
+            <line x1="70" y1="79" x2="68" y2="88" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="83" y1="79" x2="86" y2="88" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round" />
+          </g>
+          <g class="horse-bob-b">
+            <rect x="108" y="70" width="24" height="12" rx="6" fill="var(--horse-a)" stroke="var(--ink)" stroke-width="1.3" />
+            <path d="M127 73L133 62C134 60 137 61 136 64L133 75" fill="var(--horse-a)" stroke="var(--ink)" stroke-width="1.3" stroke-linecap="round" />
+            <rect x="115" y="69" width="9" height="5" rx="2.4" fill="var(--secondary)" />
+            <line x1="112" y1="82" x2="110" y2="91" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="127" y1="82" x2="130" y2="91" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round" />
+          </g>
+          <g class="horse-bob-a" style="animation-delay:0.45s">
+            <rect x="150" y="68" width="22" height="11" rx="5.5" fill="var(--horse-c)" stroke="var(--ink)" stroke-width="1.3" />
+            <path d="M167 71L173 61C174 59 177 60 176 63L173 73" fill="var(--horse-c)" stroke="var(--ink)" stroke-width="1.3" stroke-linecap="round" />
+            <rect x="157" y="67" width="8" height="4.5" rx="2.2" fill="var(--primary)" />
+            <line x1="154" y1="79" x2="152" y2="88" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="167" y1="79" x2="170" y2="88" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round" />
+          </g>
+
+          <rect x="46" y="99" width="148" height="9" rx="4.5" fill="var(--surface)" stroke="var(--primary)" stroke-width="1.5" />
+          <rect x="38" y="106" width="164" height="7" rx="3.5" fill="var(--stripe-a)" />
+        </svg>
+        <span class="brand-badge">LILLIPUT CHEONGDAM</span>
+        <h1 id="page-title">메뉴판</h1>
+      </header>
 
       <div class="order-notice-section" id="order-notice-section">
         <aside class="order-notice" id="order-notice" role="note" aria-labelledby="order-notice-title">
-          <strong id="order-notice-title">주문 안내</strong>
+          <strong id="order-notice-title">🛎️ 주문 안내</strong>
           <p id="order-notice-text">주문은 카운터에서 말씀해 주세요.
 주문하신 메뉴는 테이블로 가져다드립니다.
 주문 전 테이블 번호를 확인해 주세요.</p>
@@ -494,7 +674,7 @@
         <button class="order-notice-toggle" id="order-notice-toggle" type="button"
           aria-controls="order-notice" aria-expanded="true" aria-label="주문 안내 숨기기">
           <svg viewBox="0 0 82 14" fill="none" aria-hidden="true">
-            <path id="order-notice-chevron" d="M3 11L41 3L79 11" stroke="currentColor" stroke-width="1.5"
+            <path id="order-notice-chevron" d="M3 11L41 3L79 11" stroke="currentColor" stroke-width="1.8"
               stroke-linecap="round" stroke-linejoin="round" />
           </svg>
           <span class="visually-hidden" id="order-notice-toggle-label">주문 안내 숨기기</span>
@@ -526,72 +706,72 @@
     const textBundle = {
       ko: {
         pageTitle: '메뉴판',
-        typeLabels: { foods: '음식', drinks: '음료' },
+        typeLabels: { foods: '🍝 음식', drinks: '🧃 음료' },
         all: '전체',
         ingredients: '주요 재료',
         hot: 'HOT',
         ice: 'ICE',
         single: '단일',
         empty: '표시할 메뉴가 없습니다.',
-        back: '이용 안내 보기',
+        back: '🎠 이용 안내 보기',
         loading: '메뉴를 불러오는 중입니다...',
         loadError: '메뉴 데이터를 불러오지 못했습니다.',
         newBadgeAlt: '신메뉴 배지 이미지',
-        orderNoticeTitle: '주문 안내',
+        orderNoticeTitle: '🛎️ 주문 안내',
         orderNoticeText: '주문은 카운터에서 말씀해 주세요.\n주문하신 메뉴는 테이블로 가져다드립니다.\n주문 전 테이블 번호를 확인해 주세요.',
         hideOrderNotice: '주문 안내 숨기기',
         showOrderNotice: '주문 안내 펼치기',
       },
       en: {
         pageTitle: 'Menu',
-        typeLabels: { foods: 'Food', drinks: 'Drinks' },
+        typeLabels: { foods: '🍝 Food', drinks: '🧃 Drinks' },
         all: 'All',
         ingredients: 'Ingredients',
         hot: 'Hot',
         ice: 'Iced',
         single: 'Single',
         empty: 'No items to display.',
-        back: 'View Guide',
+        back: '🎠 View Guide',
         loading: 'Loading menu...',
         loadError: 'Unable to load menu data.',
         newBadgeAlt: 'New menu badge image',
-        orderNoticeTitle: 'How to Order',
+        orderNoticeTitle: '🛎️ How to Order',
         orderNoticeText: 'Please place your order at the counter.\nWe will bring your order to your table.\nPlease check your table number before ordering.',
         hideOrderNotice: 'Hide ordering information',
         showOrderNotice: 'Show ordering information',
       },
       ja: {
         pageTitle: 'メニュー',
-        typeLabels: { foods: 'フード', drinks: 'ドリンク' },
+        typeLabels: { foods: '🍝 フード', drinks: '🧃 ドリンク' },
         all: 'すべて',
         ingredients: '主な材料',
         hot: 'ホット',
         ice: 'アイス',
         single: '単品',
         empty: '表示できるメニューがありません。',
-        back: '案内を見る',
+        back: '🎠 案内を見る',
         loading: 'メニューを読み込み中です...',
         loadError: 'メニューデータを読み込めませんでした。',
         newBadgeAlt: '新メニューを示すバッジ画像',
-        orderNoticeTitle: 'ご注文方法',
+        orderNoticeTitle: '🛎️ ご注文方法',
         orderNoticeText: 'ご注文はカウンターでお願いいたします。\nご注文いただいたメニューはテーブルまでお持ちいたします。\nご注文前にテーブル番号をご確認ください。',
         hideOrderNotice: 'ご注文方法を閉じる',
         showOrderNotice: 'ご注文方法を開く',
       },
       zh: {
         pageTitle: '菜单',
-        typeLabels: { foods: '餐点', drinks: '饮品' },
+        typeLabels: { foods: '🍝 餐点', drinks: '🧃 饮品' },
         all: '全部',
         ingredients: '主要食材',
         hot: '热',
         ice: '冰',
         single: '单品',
         empty: '暂无可显示的菜单。',
-        back: '查看指南',
+        back: '🎠 查看指南',
         loading: '正在载入菜单…',
         loadError: '无法载入菜单数据。',
         newBadgeAlt: '新品徽章图像',
-        orderNoticeTitle: '点餐方式',
+        orderNoticeTitle: '🛎️ 点餐方式',
         orderNoticeText: '请在柜台点餐。\n您点的餐品会送到您的桌上。\n点餐前请确认您的桌号。',
         hideOrderNotice: '收起点餐说明',
         showOrderNotice: '展开点餐说明',
@@ -748,7 +928,6 @@
 
     function triggerNewBadgeAnimation(card) {
       card.classList.remove('new-shake-active');
-      // reflow to restart animation
       void card.offsetWidth;
       card.classList.add('new-shake-active');
       setTimeout(() => {
@@ -1009,11 +1188,7 @@
         const card = document.createElement('div');
         card.className = 'menu-card';
         const isNewItem = Boolean(item.is_new);
-        if (isNewItem) {
-          card.dataset.new = 'true';
-        } else {
-          card.dataset.new = 'false';
-        }
+        card.dataset.new = isNewItem ? 'true' : 'false';
 
         if (isNewItem) {
           const badge = document.createElement('img');
@@ -1029,15 +1204,8 @@
 
         const name = document.createElement('h3');
         name.className = 'menu-name';
-        const nameValue = getItemName(item, currentLang);
-        name.textContent = nameValue;
-
-        const subtitle = document.createElement('div');
-        subtitle.className = 'menu-subtitle';
-        const subcategoryKey = currentType === 'foods'
-          ? item.category
-          : item.subcategory || item.category;
-        subtitle.textContent = getCategoryLabel(currentType, subcategoryKey, currentLang);
+        name.textContent = getItemName(item, currentLang);
+        header.appendChild(name);
 
         if (currentType === 'foods') {
           const formatted = formatPrice(item.price, currentLang);
@@ -1049,7 +1217,13 @@
           }
         }
 
-        header.appendChild(name);
+        const subtitle = document.createElement('div');
+        subtitle.className = 'menu-subtitle';
+        const subcategoryKey = currentType === 'foods'
+          ? item.category
+          : item.subcategory || item.category;
+        subtitle.textContent = getCategoryLabel(currentType, subcategoryKey, currentLang);
+
         card.appendChild(header);
         card.appendChild(subtitle);
 
@@ -1166,7 +1340,7 @@
 
   <script src="src/components/event-widget.js"></script>
 
-  <footer style="font-size:0.8rem; color:#999; text-align:center; margin-top:40px;">
+  <footer class="site-footer">
     © Lilliput Cheongdam · 본 사이트는 쿠키 및 로컬 저장소를 기능 제공 목적으로만 사용합니다.
   </footer>
 </body>
