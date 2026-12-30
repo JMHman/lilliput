@@ -1,4 +1,4 @@
-<!-- 변경 의도: Codex와 Gemini 공동 개발 및 교차 리뷰를 위한 표준 Pull Request 양식 추가 -->
+<!-- 변경 의도: Codex·Gemini 교차 리뷰용 PR 템플릿에 N/A 표기 안내 추가 -->
 ## 작업 주체
 - **작성 AI**: `[Codex]` 또는 `[Gemini]`
 - **검토 담당 AI**: `[Gemini]` 또는 `[Codex]`
@@ -14,6 +14,8 @@
 - 자동 생성되는 Deploy Preview URL에서 모바일·태블릿 화면을 확인합니다.
 
 ## PR 공통 체크리스트
+*(해당하지 않는 항목은 체크하지 않고 항목 끝에 `(N/A - 사유)`를 명시해 미검사와 구분합니다.)*
+
 - [ ] Codex 검토 완료
 - [ ] Gemini 검토 완료
 - [ ] GitHub Actions 통과

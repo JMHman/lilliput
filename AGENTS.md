@@ -1,4 +1,4 @@
-<!-- 변경 의도: Codex와 Gemini의 단일 GitHub 계정 교차 리뷰 및 운영 규칙을 AGENTS.md에 통합 정리 -->
+<!-- 변경 의도: Codex 리뷰 피드백을 반영해 승인 전후 라벨 분리 및 추가 푸시 시 재검토 초기화 규칙을 명확화 -->
 # Repository Guidelines
 
 ## 언어 & 스타일 지침
@@ -32,9 +32,9 @@
 5. Pull Request 생성 (`.github/pull_request_template.md` 양식 사용) 및 라벨 부착 (`by:codex` 또는 `by:gemini`, `needs:review`)
 6. GitHub Actions 자동 검사 통과 확인
 7. 상대 AI의 교차 코드 리뷰 (사용자는 복사·붙여넣기 없이 PR 번호만 전달)
-8. 문제 발견 시 작성 AI가 수정 커밋 추가 푸시 및 재검토 (라벨 `needs:fix` → `needs:review`)
-9. **Netlify Deploy Preview**에서 사용자 모바일·태블릿 실화면 확인
-10. 사용자 최종 승인 (`ready:merge`)
+8. `[필수 수정]` 발견 시 `needs:fix` 라벨로 전환 → 작성 AI가 수정 커밋 추가 푸시 후 `needs:review`로 되돌려 재검토
+9. 교차 리뷰 통과 시 `needs:review`·`needs:fix`를 제거하고 **`needs:approval`**(사용자 최종 승인 대기) 라벨 부착, **Netlify Deploy Preview**에서 사용자 모바일·태블릿 실화면 확인
+10. 사용자가 **현재 최신 커밋에 대해 명시적으로 최종 승인**한 뒤에만 `needs:approval`을 제거하고 **`ready:merge`** 라벨 부착 및 체크리스트의 `사용자 최종 배포 승인` 체크
 11. `main`에 **Squash and merge** 병합 및 Netlify 자동 배포
 12. 운영 사이트 정상 반영 확인
 
@@ -44,6 +44,7 @@
 - **리뷰 AI는 원본 브랜치의 코드를 임의로 수정하지 않는다.**
 - **사용자 승인 없이 `main`에 병합하지 않는다.**
 - **리뷰 중 `force-push`(`rebase`) 금지**: 재검토 시 변경 추적이 깨지지 않도록 피드백 반영은 항상 새 커밋으로 추가 푸시하고, 최종 `main` 병합 시에만 `Squash and merge`를 사용한다.
+- **추가 푸시 시 라벨·승인 초기화**: `needs:approval` 또는 `ready:merge` 상태 이후라도 브랜치에 새 커밋이 푸시되면, 기존 `needs:approval`·`ready:merge` 라벨과 PR 본문의 상대 AI 검토 완료 및 사용자 최종 배포 승인 체크를 모두 해제하고 `needs:review`로 되돌린 뒤 최신 커밋 기준으로 재검토한다.
 - **교차 리뷰 라운드 제한**: 사소한 스타일 논쟁을 방지하기 위해 교차 리뷰는 최대 2라운드까지 진행하고, 이견이 남으면 근거를 정리해 사용자 판단을 요청한다.
 - **무복사(No-copy-paste) 핸드오프**: 두 AI는 GitHub PR 본문과 댓글을 공용 게시판으로 사용한다. 사용자는 상대 AI에게 *"PR #OO 확인하고 리뷰 댓글 남겨줘"* 또는 *"PR #OO에 달린 리뷰 반영해줘"*처럼 PR 번호만 안내한다.
 
@@ -52,7 +53,11 @@
 
 ### 라벨 규칙
 - 작성 주체: `by:codex`, `by:gemini`
-- 진행 상태: `needs:review` (상대 AI 리뷰 대기), `needs:fix` (필수 수정 반영 필요), `ready:merge` (교차 리뷰 완료 · 사용자 승인/병합 대기)
+- 진행 상태:
+  - `needs:review`: 상대 AI 교차 리뷰 대기 중 (초기 PR 생성 및 추가 커밋 푸시 시)
+  - `needs:fix`: 교차 리뷰에서 `[필수 수정]`이 발견되어 수정 반영 필요
+  - `needs:approval`: 교차 리뷰 통과 완료 · 사용자 최종 승인 대기 중
+  - `ready:merge`: 사용자가 현재 최신 커밋에 대해 명시적으로 최종 승인 완료 · `main` 병합 가능
 
 ### 리뷰 댓글 필수 형식
 ```markdown
