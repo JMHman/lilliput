@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 변경 의도: 언어 선택 UI와 메뉴·화장실 안내 다국어 및 모달 적용 -->
+<!-- 변경 의도: 영업시간 아래에 매장 Wi-Fi 이름과 비밀번호가 필요 없다는 안내를 추가 -->
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
@@ -607,6 +607,7 @@
 
   <script>
     // 가이드 데이터
+    const wifiName = "Lilliput Fast";
     const guideData = {
       ko: {
         title: "이용 안내",
@@ -651,6 +652,10 @@
               "평일: 오전 10:30 ~ 오후 8:30",
               "주말·공휴일: 오전 10:30 ~ 오후 9:00",
             ],
+          },
+          {
+            title: "Wi-Fi",
+            items: [`네트워크 이름: ${wifiName}`, "비밀번호 없이 연결할 수 있어요."],
           },
           {
             title: "대관 안내",
@@ -707,6 +712,10 @@
             ],
           },
           {
+            title: "Wi-Fi",
+            items: [`Network name: ${wifiName}`, "No password required."],
+          },
+          {
             title: "Rental",
             items: [
               "For birthday parties or event space rental, please call us.",
@@ -761,6 +770,10 @@
             ],
           },
           {
+            title: "Wi-Fi",
+            items: [`ネットワーク名: ${wifiName}`, "パスワードは不要です。"],
+          },
+          {
             title: "貸切案内",
             items: [
               "誕生日パーティーなどのイベント貸切をご希望の場合は、お電話でお問い合わせください。",
@@ -813,6 +826,10 @@
               "平日：上午10:30 ~ 下午8:30",
               "周末及节假日：上午10:30 ~ 下午9:00",
             ],
+          },
+          {
+            title: "Wi-Fi",
+            items: [`网络名称: ${wifiName}`, "无需密码即可连接。"],
           },
           {
             title: "包场信息",
